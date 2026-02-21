@@ -1,0 +1,38 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:      # кнопка «Run workflow» в интерфейсе GitHub
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install pygame>=2.5.0 pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --noconsole --name SvoyaIgra main.py
+
+      - name: Copy questions.txt to dist
+        run: |
+          copy questions.txt dist\questions.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SvoyaIgra-Windows
+          path: |
+            dist/SvoyaIgra.exe
+            dist/questions.txt
